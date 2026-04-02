@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}My Portal{% endblock %}
+{% block page_title %}My Portal{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px">
+    <div class="stat-card blue">
+        <div class="stat-icon">🎓</div>
+        <div class="stat-info">
+            <h3 style="font-size:1.2rem">{{ student.name }}</h3>
+            <p>{{ student.roll_no }} · {{ student.course }} · Year {{ student.year }}</p>
+        </div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-icon">🚪</div>
+        <div class="stat-info">
+            {% if student.allocation and student.allocation.is_active %}
+            <h3>Room {{ student.allocation.room.room_no }}</h3>
+            <p>Floor {{ student.allocation.room.floor }} · {{ student.allocation.room.room_type|title }}</p>
+            {% else %}
+            <h3>No Room Assigned</h3><p>Contact the warden</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start">
+    <div>
+        <!-- File Complaint -->
+        <div class="section-card" style="margin-bottom:24px">
+            <div class="section-header"><h2>📢 File a Complaint</h2></div>
+            <form method="POST" action="{{ url_for('student_file_complaint') }}">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select name="category" required>
+                            <option>Electrical</option><option>Plumbing</option>
+                            <option>Furniture</option><option>Cleaning</option><option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select name="priority">
+                            <option value="low">Low</option>
+                            <option value="normal" selected>Normal</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:12px"><label>Title</label><input name="title" required placeholder="Brief title of the issue"></div>
+                <div class="form-group" style="margin-top:12px"><label>Description</label><textarea name="description" rows="3" required placeholder="Describe the issue in detail..."></textarea></div>
+                <button type="submit" class="btn btn-primary" style="margin-top:14px">Submit Complaint</button>
+            </form>
+        </div>
+
+        <!-- My Complaints -->
+        <div class="section-card">
+            <div class="section-header"><h2>My Complaints</h2></div>
+            <table>
+                <thead><tr><th>Title</th><th>Category</th><th>Priority</th><th>Assigned To</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for c in complaints %}
+                <tr>
+                    <td>{{ c.title }}<br><small style="color:#718096">{{ c.description[:60] }}</small></td>
+                    <td>{{ c.category }}</td>
+                    <td><span class="badge {% if c.priority=='urgent' %}badge-red{% elif c.priority=='high' %}badge-orange{% else %}badge-gray{% endif %}">{{ c.priority }}</span></td>
+                    <td>
+                        {% if c.assignee %}
+                            <span style="font-size:0.88rem">{{ c.assignee.full_name }}</span>
+                        {% else %}
+                            <span style="color:#a0aec0;font-size:0.85rem">Pending review</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {% if c.status=='resolved' %}badge-green{% elif c.status=='assigned' %}badge-blue{% elif c.status=='open' %}badge-red{% else %}badge-orange{% endif %}">
+                            {{ c.status }}
+                        </span>
+                        {% if c.resolution_note and c.status=='resolved' %}
+                        <br><small style="color:#38a169">✅ {{ c.resolution_note[:40] }}</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align:center;color:#a0aec0;padding:20px">No complaints filed yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div>
+        <!-- Fee Status -->
+        <div class="section-card" style="margin-bottom:24px">
+            <div class="section-header"><h2>💰 My Fees</h2></div>
+            {% for f in fees %}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f4f8">
+                <div>
+                    <div style="font-weight:600">{{ f.month }}</div>
+                    <div style="font-size:0.82rem;color:#718096">{{ f.payment_mode }}</div>
+                </div>
+                <div style="text-align:right">
+                    <div style="font-weight:700">₹{{ "%.0f"|format(f.amount) }}</div>
+                    <span class="badge {% if f.status=='paid' %}badge-green{% elif f.status=='pending' %}badge-orange{% else %}badge-red{% endif %}">{{ f.status }}</span>
+                </div>
+            </div>
+            {% else %}
+            <p style="color:#a0aec0;text-align:center;padding:15px">No fee records.</p>
+            {% endfor %}
+        </div>
+
+        <!-- Notices -->
+        <div class="section-card">
+            <div class="section-header"><h2>📋 Notices</h2></div>
+            {% for n in notices %}
+            <div class="notice-card">
+                <h4>{{ n.title }}</h4>
+                <p style="margin-top:6px;font-size:0.88rem;line-height:1.5">{{ n.content }}</p>
+                <p class="meta">{{ n.posted_date.strftime('%d %b %Y') }}</p>
+            </div>
+            {% else %}
+            <p style="color:#a0aec0;text-align:center;padding:15px">No notices.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

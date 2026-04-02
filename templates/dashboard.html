@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card green">
+        <div class="stat-icon">👨‍🎓</div>
+        <div class="stat-info"><h3>{{ stats.total_students }}</h3><p>Total Students</p></div>
+    </div>
+    <div class="stat-card blue">
+        <div class="stat-icon">🚪</div>
+        <div class="stat-info"><h3>{{ stats.total_rooms }}</h3><p>Total Rooms</p></div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-icon">🔑</div>
+        <div class="stat-info"><h3>{{ stats.occupied_rooms }}</h3><p>Occupied Rooms</p></div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-icon">📢</div>
+        <div class="stat-info"><h3>{{ stats.open_complaints }}</h3><p>Open Complaints</p></div>
+    </div>
+    <div class="stat-card blue">
+        <div class="stat-icon">🔧</div>
+        <div class="stat-info"><h3>{{ stats.assigned_complaints }}</h3><p>In Progress</p></div>
+    </div>
+    <div class="stat-card purple">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info"><h3>{{ stats.pending_fees }}</h3><p>Pending Fees</p></div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+    <div class="section-card">
+        <div class="section-header"><h2>Recent Students</h2></div>
+        <table>
+            <thead><tr><th>Name</th><th>Roll No</th><th>Course</th></tr></thead>
+            <tbody>
+            {% for s in recent_students %}
+            <tr>
+                <td>{{ s.name }}</td>
+                <td>{{ s.roll_no }}</td>
+                <td>{{ s.course }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="section-card">
+        <div class="section-header"><h2>Recent Complaints</h2></div>
+        <table>
+            <thead><tr><th>Student</th><th>Title</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for c in recent_complaints %}
+            <tr>
+                <td>{{ c.student.name }}</td>
+                <td>{{ c.title }}</td>
+                <td>
+                    <span class="badge {% if c.status=='open' %}badge-red{% elif c.status=='resolved' %}badge-green{% elif c.status=='assigned' %}badge-blue{% else %}badge-orange{% endif %}">
+                        {{ c.status }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if stats.notices %}
+<div class="section-card" style="margin-top:24px">
+    <div class="section-header"><h2>📋 Latest Notices</h2></div>
+    {% for n in stats.notices %}
+    <div class="notice-card">
+        <h4>{{ n.title }}</h4>
+        <p style="margin-top:6px;font-size:0.9rem">{{ n.content[:120] }}{% if n.content|length > 120 %}...{% endif %}</p>
+        <p class="meta">Posted by {{ n.posted_by }} · {{ n.posted_date.strftime('%d %b %Y') }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

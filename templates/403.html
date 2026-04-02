@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block auth_content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0f4f8">
+    <div style="text-align:center;background:white;padding:50px;border-radius:20px;box-shadow:0 4px 20px rgba(0,0,0,0.1)">
+        <div style="font-size:4rem">🚫</div>
+        <h2 style="margin-top:16px;color:#1a202c">Access Denied</h2>
+        <p style="color:#718096;margin-top:8px">You don't have permission to view this page.</p>
+        <a href="/" class="btn btn-primary" style="margin-top:24px;display:inline-flex">Go Back Home</a>
+    </div>
+</div>
+{% endblock %}

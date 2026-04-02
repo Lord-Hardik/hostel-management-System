@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Complaints{% endblock %}
+{% block page_title %}Complaints{% endblock %}
+{% block content %}
+<div class="section-card">
+    <div class="section-header">
+        <h2>Complaints Register</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <form method="GET" style="display:flex;gap:8px;align-items:center">
+                <select name="status" onchange="this.form.submit()" style="padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:0.9rem">
+                    <option value="">All</option>
+                    <option value="open" {% if status_filter=='open' %}selected{% endif %}>Open</option>
+                    <option value="assigned" {% if status_filter=='assigned' %}selected{% endif %}>Assigned</option>
+                    <option value="resolved" {% if status_filter=='resolved' %}selected{% endif %}>Resolved</option>
+                </select>
+            </form>
+            <button class="btn btn-success" onclick="document.getElementById('compModal').classList.add('open')">+ File Complaint</button>
+        </div>
+    </div>
+    <table>
+        <thead>
+            <tr><th>Student</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Assigned To</th><th>Filed</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+        {% for c in complaints %}
+        <tr>
+            <td>{{ c.student.name }}</td>
+            <td>{{ c.title }}<br><small style="color:#718096">{{ c.description[:50] }}...</small></td>
+            <td><span class="badge badge-blue">{{ c.category }}</span></td>
+            <td>
+                <span class="badge {% if c.priority=='urgent' %}badge-red{% elif c.priority=='high' %}badge-orange{% else %}badge-gray{% endif %}">
+                    {{ c.priority }}
+                </span>
+            </td>
+            <td>
+                <span class="badge {% if c.status=='open' %}badge-red{% elif c.status=='resolved' %}badge-green{% elif c.status=='assigned' %}badge-blue{% else %}badge-orange{% endif %}">
+                    {{ c.status }}
+                </span>
+            </td>
+            <td>
+                {% if c.assignee %}
+                    <span style="font-size:0.88rem">{{ c.assignee.full_name }}</span>
+                {% else %}
+                    <span style="color:#a0aec0;font-size:0.85rem">Unassigned</span>
+                {% endif %}
+            </td>
+            <td>{{ c.filed_date.strftime('%d %b %Y') }}</td>
+            <td>
+                {% if c.status in ['open', 'assigned'] and maintenance_staff %}
+                <button class="btn btn-primary btn-sm" onclick="openAssign({{ c.id }})">Assign</button>
+                {% endif %}
+                {% if c.status == 'assigned' %}
+                <form method="POST" action="{{ url_for('resolve_complaint', cid=c.id) }}" style="display:inline;margin-top:4px">
+                    <input name="resolution_note" placeholder="Resolution..." style="padding:4px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:0.8rem;width:130px">
+                    <button type="submit" class="btn btn-success btn-sm">Resolve</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;color:#a0aec0;padding:30px">No complaints found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- File Complaint Modal -->
+<div class="modal-overlay" id="compModal">
+    <div class="modal">
+        <h3>📢 File a Complaint</h3>
+        <form method="POST" action="{{ url_for('add_complaint') }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Student</label>
+                    <select name="student_id" required>
+                        <option value="">-- Select --</option>
+                        {% for s in students %}<option value="{{ s.id }}">{{ s.name }} ({{ s.roll_no }})</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category">
+                        <option>Electrical</option><option>Plumbing</option>
+                        <option>Furniture</option><option>Cleaning</option><option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select name="priority">
+                        <option value="low">Low</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group" style="margin-top:12px"><label>Title</label><input name="title" required></div>
+            <div class="form-group" style="margin-top:12px"><label>Description</label><textarea name="description" rows="3"></textarea></div>
+            <div class="modal-footer">
+                <button type="button" class="btn" onclick="document.getElementById('compModal').classList.remove('open')">Cancel</button>
+                <button type="submit" class="btn btn-success">Submit</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Assign Modal -->
+<div class="modal-overlay" id="assignModal">
+    <div class="modal">
+        <h3>🔧 Assign to Maintenance Staff</h3>
+        <form method="POST" id="assignForm">
+            <div class="form-group" style="margin-bottom:14px">
+                <label>Assign To</label>
+                <select name="assigned_to" required>
+                    <option value="">-- Select Staff --</option>
+                    {% for u in maintenance_staff %}
+                    <option value="{{ u.id }}">{{ u.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:16px">
+                <label>Note for Staff</label>
+                <textarea name="warden_note" rows="3" placeholder="Describe the issue and location clearly..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" onclick="document.getElementById('assignModal').classList.remove('open')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Assign →</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openAssign(cid) {
+    document.getElementById('assignForm').action = '/complaints/assign/' + cid;
+    document.getElementById('assignModal').classList.add('open');
+}
+</script>
+{% endblock %}

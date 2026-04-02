@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Notices{% endblock %}
+{% block page_title %}Notice Board{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 350px;gap:24px;align-items:start">
+    <div class="section-card">
+        <div class="section-header"><h2>All Notices</h2></div>
+        {% for n in notices %}
+        <div class="notice-card">
+            <div style="display:flex;justify-content:space-between;align-items:start">
+                <h4>{{ n.title }}</h4>
+                <a href="{{ url_for('delete_notice', nid=n.id) }}" style="color:#e53e3e;font-size:0.82rem;text-decoration:none"
+                   onclick="return confirm('Delete notice?')">Delete</a>
+            </div>
+            <p style="margin-top:8px;font-size:0.9rem;line-height:1.6">{{ n.content }}</p>
+            <p class="meta">Posted by <strong>{{ n.posted_by }}</strong> · {{ n.posted_date.strftime('%d %b %Y, %I:%M %p') }}</p>
+        </div>
+        {% else %}
+        <p style="color:#a0aec0;text-align:center;padding:30px">No notices posted yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="section-card">
+        <h2 style="margin-bottom:20px">📋 Post Notice</h2>
+        <form method="POST" action="{{ url_for('add_notice') }}">
+            <div class="form-group" style="margin-bottom:12px"><label>Title</label><input name="title" required></div>
+            <div class="form-group" style="margin-bottom:16px"><label>Content</label><textarea name="content" rows="5" required></textarea></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Post Notice</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

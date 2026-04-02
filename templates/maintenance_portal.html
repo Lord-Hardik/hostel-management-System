@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}My Tasks{% endblock %}
+{% block page_title %}Maintenance Tasks{% endblock %}
+{% block content %}
+<div class="section-card">
+    <div class="section-header">
+        <h2>🔧 Pending Tasks</h2>
+        <span class="badge badge-red" style="font-size:0.9rem;padding:6px 14px">{{ tasks|length }} pending</span>
+    </div>
+    {% if tasks %}
+    <table>
+        <thead><tr><th>Student</th><th>Room</th><th>Category</th><th>Issue</th><th>Priority</th><th>Warden Note</th><th>Assigned</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for c in tasks %}
+        <tr>
+            <td>{{ c.student.name }}</td>
+            <td>
+                {% if c.student.allocation and c.student.allocation.is_active %}
+                    <span class="badge badge-blue">{{ c.student.allocation.room.room_no }}</span>
+                {% else %}N/A{% endif %}
+            </td>
+            <td>{{ c.category }}</td>
+            <td><strong>{{ c.title }}</strong><br><small style="color:#718096">{{ c.description[:70] }}</small></td>
+            <td>
+                <span class="badge {% if c.priority=='urgent' %}badge-red{% elif c.priority=='high' %}badge-orange{% else %}badge-gray{% endif %}">
+                    {{ c.priority }}
+                </span>
+            </td>
+            <td style="font-size:0.85rem">{{ c.warden_note or '—' }}</td>
+            <td style="font-size:0.82rem;color:#718096">{{ c.assigned_date.strftime('%d %b') if c.assigned_date else '—' }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('resolve_complaint', cid=c.id) }}" style="display:flex;flex-direction:column;gap:5px;min-width:160px">
+                    <input name="resolution_note" placeholder="What was done..." required
+                           style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:0.82rem">
+                    <button type="submit" class="btn btn-success btn-sm">✅ Mark Resolved</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:50px;color:#a0aec0">
+        <div style="font-size:3rem">✅</div>
+        <p style="margin-top:10px;font-size:1rem">No pending tasks. All caught up!</p>
+    </div>
+    {% endif %}
+</div>
+
+{% if resolved %}
+<div class="section-card" style="margin-top:24px">
+    <div class="section-header"><h2>Recently Resolved</h2></div>
+    <table>
+        <thead><tr><th>Issue</th><th>Student</th><th>Room</th><th>Resolved On</th><th>Resolution</th></tr></thead>
+        <tbody>
+        {% for c in resolved %}
+        <tr>
+            <td>{{ c.title }}</td>
+            <td>{{ c.student.name }}</td>
+            <td>{% if c.student.allocation %}{{ c.student.allocation.room.room_no }}{% else %}N/A{% endif %}</td>
+            <td>{{ c.resolved_date.strftime('%d %b %Y') }}</td>
+            <td style="font-size:0.88rem;color:#38a169">{{ c.resolution_note or '—' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

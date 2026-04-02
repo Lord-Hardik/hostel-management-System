@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}HostelPro{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<div class="sidebar">
+    <div class="brand">🏠 Hostel<span>Pro</span></div>
+    <div style="padding:8px 24px 16px;border-bottom:1px solid #4a5568;margin-bottom:10px">
+        <div style="color:#68d391;font-size:0.8rem;font-weight:600;text-transform:uppercase">{{ current_user.role }}</div>
+        <div style="color:#e2e8f0;font-size:0.9rem">{{ current_user.full_name or current_user.username }}</div>
+    </div>
+    <nav>
+        {% if current_user.role in ['admin', 'warden'] %}
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint=='dashboard' %}active{% endif %}">
+            <span class="icon">📊</span> Dashboard
+        </a>
+        <a href="{{ url_for('students') }}" class="{% if request.endpoint=='students' %}active{% endif %}">
+            <span class="icon">👨‍🎓</span> Students
+        </a>
+        <a href="{{ url_for('rooms') }}" class="{% if request.endpoint=='rooms' %}active{% endif %}">
+            <span class="icon">🚪</span> Rooms
+        </a>
+        <a href="{{ url_for('allocations') }}" class="{% if request.endpoint=='allocations' %}active{% endif %}">
+            <span class="icon">🔑</span> Allocations
+        </a>
+        <a href="{{ url_for('fees') }}" class="{% if request.endpoint=='fees' %}active{% endif %}">
+            <span class="icon">💰</span> Fees
+        </a>
+        <a href="{{ url_for('complaints') }}" class="{% if request.endpoint=='complaints' %}active{% endif %}">
+            <span class="icon">📢</span> Complaints
+        </a>
+        <a href="{{ url_for('notices') }}" class="{% if request.endpoint=='notices' %}active{% endif %}">
+            <span class="icon">📋</span> Notices
+        </a>
+        {% endif %}
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('manage_users') }}" class="{% if request.endpoint=='manage_users' %}active{% endif %}">
+            <span class="icon">👥</span> Users
+        </a>
+        {% endif %}
+        {% if current_user.role == 'maintenance' %}
+        <a href="{{ url_for('maintenance_portal') }}" class="{% if request.endpoint=='maintenance_portal' %}active{% endif %}">
+            <span class="icon">🔧</span> My Tasks
+        </a>
+        {% endif %}
+        {% if current_user.role == 'student' %}
+        <a href="{{ url_for('student_portal') }}" class="{% if request.endpoint=='student_portal' %}active{% endif %}">
+            <span class="icon">🎓</span> My Portal
+        </a>
+        {% endif %}
+    </nav>
+</div>
+<div class="main-content">
+    <div class="topbar">
+        <h1>{% block page_title %}{% endblock %}</h1>
+        <div style="display:flex;align-items:center;gap:10px">
+            <span class="user-info">👤 {{ current_user.full_name or current_user.username }}</span>
+            <a href="{{ url_for('logout') }}" class="logout">Logout →</a>
+        </div>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</div>
+{% else %}
+    {% block auth_content %}{% endblock %}
+{% endif %}
+</body>
+</html>

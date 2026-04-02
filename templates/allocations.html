@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Allocations{% endblock %}
+{% block page_title %}Room Allocations{% endblock %}
+{% block content %}
+<div class="section-card">
+    <div class="section-header">
+        <h2>Active Allocations</h2>
+        <button class="btn btn-success" onclick="document.getElementById('allocModal').classList.add('open')">+ Allocate Room</button>
+    </div>
+    <table>
+        <thead><tr><th>Student</th><th>Roll No</th><th>Room</th><th>Floor</th><th>Allocated On</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for a in allocations %}
+        <tr>
+            <td>{{ a.student.name }}</td>
+            <td>{{ a.student.roll_no }}</td>
+            <td><span class="badge badge-blue">{{ a.room.room_no }}</span></td>
+            <td>Floor {{ a.room.floor }}</td>
+            <td>{{ a.alloc_date.strftime('%d %b %Y') }}</td>
+            <td><a href="{{ url_for('vacate_room', aid=a.id) }}" class="btn btn-warning btn-sm"
+                   onclick="return confirm('Vacate this room?')">Vacate</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;color:#a0aec0;padding:30px">No active allocations.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="modal-overlay" id="allocModal">
+    <div class="modal">
+        <h3>🔑 Allocate Room</h3>
+        <form method="POST" action="{{ url_for('add_allocation') }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Select Student</label>
+                    <select name="student_id" required>
+                        <option value="">-- Select --</option>
+                        {% for s in students %}<option value="{{ s.id }}">{{ s.name }} ({{ s.roll_no }})</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Select Room</label>
+                    <select name="room_id" required>
+                        <option value="">-- Select --</option>
+                        {% for r in rooms %}<option value="{{ r.id }}">Room {{ r.room_no }} (Floor {{ r.floor }}, {{ r.room_type }})</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" onclick="document.getElementById('allocModal').classList.remove('open')">Cancel</button>
+                <button type="submit" class="btn btn-success">Allocate</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
